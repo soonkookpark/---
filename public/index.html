@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>수도권 지하철 실시간</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg id="map" role="img" aria-label="수도권 지하철 노선도. 역은 왼쪽 검색으로도 찾을 수 있습니다.">
+  <g id="cam">
+    <g id="water"></g>
+    <g id="edges"></g>
+    <g id="dots"></g>
+    <g id="route"></g>
+    <g id="labels"></g>
+    <g id="trains"></g>
+  </g>
+</svg>
+
+<section id="panel" class="material" aria-label="노선과 운행 현황">
+  <header class="p-head">
+    <button type="button" class="close" id="refresh" aria-label="지금 새로 고침"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></svg></button>
+    <p class="cap" id="p-line">노선도 불러오는 중</p>
+    <p class="hero"><b id="p-count">–</b><span id="p-unit"></span></p>
+    <p class="sub" id="p-status" role="status" aria-live="polite"></p>
+  </header>
+
+  <div class="search">
+    <label for="q" class="vh">역 이름 검색</label>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+    <input id="q" type="search" placeholder="예: 강남, 서울역" autocomplete="off" enterkeyhint="search" aria-controls="q-list">
+    <ul id="q-list" class="q-list" hidden></ul>
+  </div>
+
+  <nav id="lines" class="lines" aria-label="노선 선택"></nav>
+
+  <p class="note" id="p-note" hidden></p>
+</section>
+
+<aside id="sheet" class="material" aria-label="상세 정보" hidden>
+  <div class="grab" id="grab" aria-hidden="true"><i></i></div>
+  <div id="sheet-inner"></div>
+</aside>
+
+<div id="trip" class="material" hidden><span id="trip-text"></span><button type="button" id="trip-x" aria-label="경로 찾기 취소"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+
+<div class="zoom" role="group" aria-label="지도 확대·축소">
+  <button type="button" id="z-in" aria-label="확대"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" id="z-out" aria-label="축소"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  <button type="button" id="z-fit" aria-label="선택한 노선 전체 보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<p class="credit">지도 데이터 © OpenStreetMap 기여자 · 실시간 정보 서울 열린데이터광장 · 빠른 환승 국토교통부</p>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

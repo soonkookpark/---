@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>지금 나가 알리미</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* 색·반경·글자 크기는 style.css의 단계만 쓴다 */
+html, body { overflow: auto; }
+main { max-width: 440px; margin: 0 auto; padding: 16px 16px 40px; }
+.top { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.top h1 { flex: 1; font-size: var(--t-body); font-weight: 700; }
+.ib { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--r-m); color: var(--text-2); transition: transform 100ms ease-out; }
+.ib:active { transform: scale(.94); }
+.ib.busy .ic { animation: spin .7s linear infinite; }
+.card { background: var(--surface); border-radius: var(--r-l); padding: 20px; }
+.where { font-size: var(--t-sub); font-weight: 600; color: var(--text-2); }
+.lead { font-size: var(--t-hero); font-weight: 700; line-height: 1.1; letter-spacing: -.025em; font-variant-numeric: tabular-nums; margin-top: 6px; }
+.lead.now { color: var(--accent); }
+.lead small { font-size: var(--t-body); font-weight: 600; letter-spacing: 0; color: var(--text-2); margin-left: 6px; }
+.why { font-size: var(--t-body); color: var(--text-2); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.stat { font-size: var(--t-sub); color: var(--text-3); margin: 10px 4px 0; min-height: 1.45em; font-variant-numeric: tabular-nums; }
+.stat.err { color: var(--warn); font-weight: 600; }
+h2 { font-size: var(--t-sub); font-weight: 600; color: var(--text-2); margin: 24px 4px 8px; }
+.next { list-style: none; padding: 0 20px; background: var(--surface); border-radius: var(--r-l); }
+.next li { display: flex; align-items: baseline; gap: 10px; padding: 12px 0; font-size: var(--t-body); font-variant-numeric: tabular-nums; }
+.next li + li { border-top: 1px solid var(--sep); }
+.next b { font-weight: 700; }
+.next span { flex: 1; color: var(--text-2); }
+.next em { font-style: normal; font-size: var(--t-sub); color: var(--text-3); }
+.back { display: inline-block; margin: 24px 4px 0; font-size: var(--t-sub); color: var(--accent); text-decoration: none; }
+
+/* 설정 */
+#setup h2:first-child { margin-top: 8px; }
+.title { font-size: var(--t-title); font-weight: 700; letter-spacing: -.02em; margin: 8px 4px 4px; }
+.field { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--sep); border-radius: var(--r-m); background: var(--surface); font-size: var(--t-body); }
+.dirs { display: grid; gap: 8px; }
+.dirs label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: var(--r-m); background: var(--surface); font-size: var(--t-body); cursor: pointer; }
+.dirs input { accent-color: var(--accent); width: 18px; height: 18px; }
+.help { font-size: var(--t-sub); color: var(--text-3); margin: 0 4px; }
+.step { display: inline-flex; align-items: center; background: var(--surface); border-radius: var(--r-m); }
+.step button { width: 44px; height: 44px; display: grid; place-items: center; color: var(--accent); }
+.step button:disabled { color: var(--text-3); cursor: default; }
+.step output { min-width: 56px; text-align: center; font-size: var(--t-body); font-weight: 700; font-variant-numeric: tabular-nums; }
+.acts { display: flex; gap: 8px; margin-top: 28px; }
+.acts button { height: 44px; padding: 0 20px; border-radius: var(--r-m); font-size: var(--t-body); font-weight: 600; transition: transform 100ms ease-out; }
+.acts button:active { transform: scale(.97); }
+#save { background: var(--accent); color: #fff; }
+#save:disabled { background: var(--fill); color: var(--text-3); cursor: default; }
+#cancel { color: var(--text-2); }
+</style>
+</head>
+<body>
+<main>
+  <section id="view" hidden>
+    <header class="top">
+      <h1>지금 나가 알리미</h1>
+      <button type="button" class="ib" id="refresh" aria-label="지금 새로 고침"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></svg></button>
+      <button type="button" class="ib" id="edit" aria-label="역과 걷는 시간 바꾸기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    </header>
+    <div class="card" role="status" aria-live="polite" aria-atomic="true">
+      <p class="where" id="where"></p>
+      <p class="lead" id="big">–</p>
+      <p class="why" id="why"></p>
+    </div>
+    <p class="stat" id="stat"></p>
+    <h2 id="next-h" hidden>그다음 열차</h2>
+    <ul class="next" id="next" hidden></ul>
+    <a class="back" href="./">노선도에서 열차 위치 보기</a>
+  </section>
+
+  <form id="setup" hidden>
+    <p class="title">어느 역에서 타세요?</p>
+    <p class="help">한 번만 정해 두면 이 기기에 저장됩니다.</p>
+    <h2><label for="st">타는 역</label></h2>
+    <input class="field" id="st" list="st-list" placeholder="예: 강남, 서울역" autocomplete="off" required>
+    <datalist id="st-list"></datalist>
+    <h2>가는 방면</h2>
+    <div class="dirs" id="dirs"></div>
+    <p class="help" id="dirs-hint">역을 고르면 방면이 나옵니다.</p>
+    <h2>집에서 승강장까지 걷는 시간</h2>
+    <div class="step">
+      <button type="button" id="minus" aria-label="1분 줄이기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <output id="walk"></output>
+      <button type="button" id="plus" aria-label="1분 늘리기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="acts">
+      <button type="submit" id="save" disabled>저장</button>
+      <button type="button" id="cancel" hidden>취소</button>
+    </div>
+  </form>
+</main>
+<script type="module" src="go.js"></script>
+</body>
+</html>
